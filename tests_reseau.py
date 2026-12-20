@@ -63,7 +63,7 @@ def test_udp(hote, port):
 if __name__ == "__main__":
     resultats = [
         test_ping("127.0.0.1"),
-        test_dns("github.com"),
+        test_dns("site-inconnu.invalid"),,
         test_tcp("github.com", 443),
     ]
     # Si un seul test échoue, on signale l'échec au pipeline
