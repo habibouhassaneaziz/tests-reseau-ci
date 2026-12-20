@@ -1,6 +1,8 @@
 import socket
 import os
 import time
+import platform
+import sys
 
 # Fonction pour afficher les logs avec l'heure
 def afficher_log(message, statut="INFO"):
@@ -10,7 +12,9 @@ def afficher_log(message, statut="INFO"):
 # Test Ping - vérifie si l'IAD répond
 def test_ping(adresse):
     afficher_log(f"Ping vers {adresse}...")
-    resultat = os.system(f"ping -c 1 {adresse} > /dev/null 2>&1")
+    # Windows utilise -n, Linux utilise -c
+    option = "-n" if platform.system() == "Windows" else "-c"
+    resultat = os.system(f"ping {option} 1 {adresse} > {os.devnull} 2>&1")
     if resultat == 0:
         afficher_log(f"Ping OK - {adresse} répond", "PASS")
         return True
@@ -54,3 +58,14 @@ def test_udp(hote, port):
     except:
         afficher_log(f"UDP FAIL - envoi impossible vers {hote}:{port}", "FAIL")
         return False
+
+# Lancement des tests
+if __name__ == "__main__":
+    resultats = [
+        test_ping("127.0.0.1"),
+        test_dns("github.com"),
+        test_tcp("github.com", 443),
+    ]
+    # Si un seul test échoue, on signale l'échec au pipeline
+    if not all(resultats):
+        sys.exit(1)
