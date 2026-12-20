@@ -3,6 +3,7 @@ import os
 import time
 import platform
 import sys
+import urllib.request
 
 # Fonction pour afficher les logs avec l'heure
 def afficher_log(message, statut="INFO"):
@@ -59,12 +60,24 @@ def test_udp(hote, port):
         afficher_log(f"UDP FAIL - envoi impossible vers {hote}:{port}", "FAIL")
         return False
 
+# Test HTTP - vérifie qu'un site web répond
+def test_http(url):
+    afficher_log(f"Test HTTP vers {url}...")
+    try:
+        reponse = urllib.request.urlopen(url, timeout=5)
+        afficher_log(f"HTTP OK - code {reponse.status}", "PASS")
+        return True
+    except Exception as erreur:
+        afficher_log(f"HTTP FAIL - {erreur}", "FAIL")
+        return False
+
 # Lancement des tests
 if __name__ == "__main__":
     resultats = [
         test_ping("127.0.0.1"),
         test_dns("github.com"),
         test_tcp("github.com", 443),
+        test_http("https://github.com"),
     ]
     # Si un seul test échoue, on signale l'échec au pipeline
     if not all(resultats):
